@@ -1,10 +1,10 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import type { Spell } from '../types/index.js';
+import type { ProcessedSpell } from '../types/index.js';
 
 export interface ClassSpellBook {
   class: string;
-  spells: Record<string, Spell[]>;
+  spells: Record<string, ProcessedSpell[]>;
 }
 
 function normalizeClassName(name: string): string {
@@ -16,7 +16,7 @@ function normalizeClassName(name: string): string {
     .replace(/^-|-$/g, '');
 }
 
-export function groupByClass(spells: Spell[]): Map<string, ClassSpellBook> {
+export function groupByClass(spells: ProcessedSpell[]): Map<string, ClassSpellBook> {
   const books = new Map<string, ClassSpellBook>();
 
   for (const spell of spells) {
@@ -36,7 +36,7 @@ export function groupByClass(spells: Spell[]): Map<string, ClassSpellBook> {
   return books;
 }
 
-export async function writeClassJsonFiles(spells: Spell[], outputDir: string): Promise<void> {
+export async function writeClassJsonFiles(spells: ProcessedSpell[], outputDir: string): Promise<void> {
   await mkdir(outputDir, { recursive: true });
 
   const books = groupByClass(spells);
