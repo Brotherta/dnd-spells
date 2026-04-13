@@ -5,6 +5,7 @@ import { processSpells } from './processor/index.js';
 import { generateSpellCards } from './pdf/index.js';
 import { writeClassJsonFiles } from './writer/index.js';
 import type { ClassSpellBook } from './writer/index.js';
+import { generateChecklist } from './excel/index.js';
 
 const program = new Command();
 
@@ -39,6 +40,16 @@ program
     await generateSpellCards(book, options.templates, options.output);
     const total = Object.values(book.spells).reduce((n, arr) => n + arr.length, 0);
     console.log(`Done! ${total} PDF(s) written to ${options.output}`);
+  });
+
+program
+  .command('list')
+  .description('Generate an Excel checklist of all spells grouped by class and level')
+  .requiredOption('-i, --input <dir>', 'Directory containing the class JSON files')
+  .requiredOption('-o, --output <path>', 'Output path for the Excel file (.xlsx)')
+  .action(async (options) => {
+    await generateChecklist(options.input, options.output);
+    console.log(`Checklist written to ${options.output}`);
   });
 
 program.parse();

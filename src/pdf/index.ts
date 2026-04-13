@@ -99,6 +99,20 @@ function sanitizeForWinAnsi(s: string): string {
 }
 
 // ---------------------------------------------------------------------------
+// Description padding
+// ---------------------------------------------------------------------------
+
+/**
+ * Pad a short description with non-breaking spaces so the PDF field auto-sizer
+ * uses a consistent font size. Regular newlines would create visible blank lines;
+ * \u00A0 wraps invisibly, filling the remaining area without visible gaps.
+ */
+function padDescription(text: string, targetLength = 600): string {
+  if (text.length >= targetLength) return text;
+  return text + '\u00A0'.repeat(targetLength - text.length);
+}
+
+// ---------------------------------------------------------------------------
 // PDF card filling
 // ---------------------------------------------------------------------------
 
@@ -115,12 +129,12 @@ async function fillOneCard(spell: ProcessedSpell, templatePath: string): Promise
     }
   };
 
-  set('Texte1', spell.displayDescription);
+  set('Texte1', padDescription(spell.displayDescription));
   set('Texte2', spell.displayName);
   set('Texte4', spell.school.toLowerCase());
   set('Texte5', spell.shortDuration);
   set('Texte6', spell.shortCastingTime);
-  set('Texte7', spell.componentsShort);
+  // Texte7 is a duplicate of Texte9 — leave blank.
   set('Texte8', spell.shortRange);
   set('Texte9', spell.componentsShort);
 
